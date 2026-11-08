@@ -54,13 +54,55 @@ An invalid option stops the app with an error in the log.
 
 ## Networking
 
-The relay listens on container port 18830. The app maps it to host port
-**1885**, because the Mosquitto broker app commonly uses host ports 1883, 1884,
-8883 and 8884. Change the host port on the app's Network tab if 1885 is in use.
-The AIO must be pointed at this host port.
+The relay listens on container port 18830. The app maps it to host port 1885
+by default, because the Mosquitto broker app normally owns host port 1883.
+
+**The AIO always connects to port 1883 of the host it is given.** It ignores any
+other port, so the relay has to be reachable on host port 1883. Change the
+host port of `18830/tcp` on the app's Network tab to 1883 (see
+[Running next to the Mosquitto app](#running-next-to-the-mosquitto-app)).
+Host port 1885 is only useful for testing with a client that lets you choose
+the port.
 
 The port accepts anonymous MQTT. Set `aio_allowed_ips` and keep the port on a
 trusted network.
+
+## Port 1883 requirement
+
+The BLE payload that points the AIO at a broker carries only a host name. The
+AIO then connects to that host on port 1883. A `host:port` value given to
+solarflow-bt-manager only changes the port used by the tool's own MQTT client.
+If something else answers on port 1883 of the host, such as the Mosquitto app,
+the AIO talks to that instead of the relay.
+
+## Running next to the Mosquitto app
+
+When the relay runs as an app on the same host as the Mosquitto broker app, both
+want host port 1883. Swap the ports:
+
+1. Mosquitto app, Network tab: change the host port of `1883/tcp` to a free one,
+   for example 1885, and restart the app.
+2. Relay app, Network tab: change the host port of `18830/tcp` to 1883, and
+   restart the app.
+
+Home Assistant's MQTT integration, Zigbee2MQTT and other apps reach the broker
+through the internal address `core-mosquitto:1883` and are not affected.
+
+Every other device on the LAN that connects to `<Home Assistant host>:1883`
+(Tasmota devices, scripts, other MQTT clients) must be changed to the new
+Mosquitto port, for example `MqttPort 1885` on Tasmota. Until then the relay's
+allowlist rejects them and they go offline.
+
+Other points:
+
+- The machine that runs solarflow-bt-manager also connects to the relay while
+  pairing. Add its address to `aio_allowed_ips` for the pairing and remove it
+  afterwards.
+- When two relays run in parallel, for example during a migration, give each a
+  different `status_topic`. A relay that shuts down publishes a retained
+  `offline` message on its status topic. The other relay only publishes
+  `online` when it connects, so it does not correct the retained value and the
+  entities show a wrong state.
 
 ## Pointing the AIO at the app
 
@@ -69,10 +111,12 @@ The AIO is switched to a local broker over Bluetooth with
 Run it from a machine within Bluetooth range of the device:
 
 ```
-python src/solarflow-bt-manager.py -d -b <home-assistant-host>:1885 -w "<wifi password>"
+python src/solarflow-bt-manager.py -d -b <home-assistant-host> -w "<wifi password>"
 ```
 
-The tool's README describes offline/local mode in detail. The AIO is offline
+Do not add a port. The AIO uses 1883 regardless, and the relay must be
+published on host port 1883. The tool's README describes offline/local mode in
+detail. The AIO is offline
 while it is re-provisioned.
 
 ## Entities
@@ -95,10 +139,22 @@ and the entity IDs get a suffix, so two relays never share entities.
 | App stops at start with `device_id` error | Set the `device_id` option. |
 | App log says the Supervisor MQTT service is unavailable | Start the Mosquitto broker app and set up the MQTT integration. |
 | `Rejected MQTT ingress connection from ...` | The address is not in `aio_allowed_ips`. Add the address of the AIO as the app sees it. |
-| The AIO never connects | The AIO must point at the Home Assistant host and port 1885, and nothing may block that port. |
+| The AIO never connects, the relay entities are unavailable | The relay must be published on host port 1883, and nothing else may own it. See the next section. |
+| Mosquitto log shows the AIO's device ID connecting on port 1883, with `protocol error: RESERVED packet` or repeated session takeovers | The AIO reached the Mosquitto app instead of the relay. See below. |
+| Devices on the LAN lost their MQTT connection after the port swap | They still use port 1883. Change them to the new Mosquitto port. |
 | `BLOCKED AIO publish outside prefix` | `topic_prefix` does not match the device. |
 | Commands have no effect | `device_id` does not match the device, or the AIO is offline. |
 | No entities | `discovery` is off, or the MQTT integration does not use this broker. |
+
+### The AIO reaches Mosquitto instead of the relay
+
+Symptoms: the relay log shows no connection from the AIO, the relay entities are
+unavailable or the uplink age keeps growing, and the Mosquitto log shows the
+AIO's device ID as the client user connecting on port 1883, with
+`protocol error: RESERVED packet` or session takeovers.
+
+Cause: the AIO always connects to port 1883 and the Mosquitto app still owns it.
+Swap the ports as described above.
 
 ## Notes
 

@@ -3,6 +3,13 @@
 All notable changes to this app are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Documentation
+
+- Document that the AIO always connects to port 1883 and ignores other ports,
+  the port swap with the Mosquitto app, and the related troubleshooting.
+
 ## [1.0.0]
 
 ### Added

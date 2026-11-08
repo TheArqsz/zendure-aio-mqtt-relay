@@ -19,6 +19,8 @@ device over the local network.
 - [Requirements](#requirements)
 - [Quick start](#quick-start)
 - [Pointing the AIO at the relay](#pointing-the-aio-at-the-relay)
+- [Port 1883 requirement](#port-1883-requirement)
+- [Running next to the Mosquitto app](#running-next-to-the-mosquitto-app)
 - [Configuration reference](#configuration-reference)
 - [Security model](#security-model)
 - [Topics](#topics)
@@ -145,8 +147,10 @@ Home Assistant users can skip this and install the app instead, see
    ```
 
    The container listens on port 18830; Compose publishes it on host port
-   1883. Change the left side of the `ports` mapping in `standalone/compose.yaml` if the
-   host port is taken.
+   1883. The AIO only connects to port 1883, so keep the left side of the
+   `ports` mapping in `standalone/compose.yaml` at 1883 (see
+   [Port 1883 requirement](#port-1883-requirement)). Free the port if another
+   broker on this host uses it.
 
 3. Look for these log lines:
 
@@ -155,7 +159,7 @@ Home Assistant users can skip this and install the app instead, see
    Subscribed to HA downlink filter iot/yWF7hV/<deviceId>/#
    ```
 
-4. Point the AIO at `<relay-host>:1883`. See below.
+4. Point the AIO at `<relay-host>`. See below.
 
 Running without Docker:
 
@@ -174,13 +178,53 @@ The AIO is switched to a local broker over Bluetooth with
 Run it from a machine within Bluetooth range of the device:
 
 ```sh
-python src/solarflow-bt-manager.py -d -b <relay-host>:<port> -w "<wifi password>"
+python src/solarflow-bt-manager.py -d -b <relay-host> -w "<wifi password>"
 ```
 
-`<relay-host>:<port>` is the address of the relay (host port 1883 with the
-provided Compose file). The tool's README describes offline/local mode and its
-other options in detail; refer to it for current usage. The AIO is offline
-while it is re-provisioned.
+`<relay-host>` is the host name or address of the machine running the relay.
+Do not append a port: the AIO ignores it (see below). The tool's README
+describes offline/local mode and its other options in detail; refer to it for
+current usage. The AIO is offline while it is re-provisioned.
+
+The machine that runs the tool also connects to the relay while pairing. Add
+its address to `AIO_ALLOWED_IPS` for the pairing and remove it afterwards.
+
+## Port 1883 requirement
+
+The BLE payload that points the AIO at a broker (`iotUrl`) contains only a host
+name. The AIO connects to that host on port 1883 and ignores any other port.
+solarflow-bt-manager parses `host:port` only for its own MQTT client, so a port
+in `-b` does not reach the device. The relay must therefore be reachable on
+port 1883 of the host given to the AIO.
+
+With the standalone setup, publish the container on host port 1883. The
+provided `compose.yaml` does this with `1883:18830`. If another broker already
+uses port 1883 on that host, run the relay on a different host or move that
+broker to another port.
+
+## Running next to the Mosquitto app
+
+This applies to the Home Assistant app, when the relay and the Mosquitto broker
+app run on the same host. Both want host port 1883, so swap them:
+
+1. Mosquitto app, Network tab: change the host port of `1883/tcp` to a free one,
+   for example 1885, and restart the app.
+2. Relay app, Network tab: change the host port of `18830/tcp` from the default
+   1885 to 1883, and restart the app.
+
+Home Assistant's MQTT integration, Zigbee2MQTT and other apps use the internal
+address `core-mosquitto:1883` and are unaffected.
+
+Every other device on the LAN that connects to `<Home Assistant host>:1883`
+(Tasmota devices, scripts, other MQTT clients) must be changed to the new
+Mosquitto port, for example `MqttPort 1885` on Tasmota. Until then the relay's
+allowlist rejects them and they go offline.
+
+When two relays run in parallel, for example while migrating from a standalone
+relay to the app, give each a different `STATUS_TOPIC` (`status_topic` in the
+app). A relay that shuts down publishes a retained `offline` message on its
+status topic. The other relay publishes `online` only when it connects, so it
+does not correct the retained value and the entities show a wrong state.
 
 ## Configuration reference
 
@@ -347,7 +391,10 @@ logs payloads for debugging; keys containing `token`, `password`, `secret`,
 | Relay exits at start with `... is required` or `Required environment variable is missing` | A required variable is not set | Set `MQTT_DEVICE_ID`, `REMOTE_MQTT_HOST`, `REMOTE_MQTT_USERNAME` and `REMOTE_MQTT_PASSWORD`. |
 | `Connection to remote broker rejected` | Wrong credentials, ACL, or TLS setting | Check user, password and `REMOTE_MQTT_TLS` against the broker. Test with a normal MQTT client. |
 | `Rejected MQTT ingress connection from ...` | Address not in `AIO_ALLOWED_IPS` | Add the AIO's address, as the relay sees it (behind NAT or a container network it may differ). |
-| AIO never connects, no `MQTT ingress connection from` line | AIO points at the wrong address or port, or a firewall blocks it | Re-provision the AIO with the right host and port; check the port mapping. |
+| AIO never connects, no `MQTT ingress connection from` line | AIO points at the wrong address, a firewall blocks it, or the relay is not on host port 1883 | Re-provision the AIO with the right host (no port); publish the relay on host port 1883. |
+| The AIO log shows nothing, the relay has no `MQTT ingress connection from` line, relay entities are unavailable, and the Mosquitto log shows the AIO's device ID connecting on port 1883 with `protocol error: RESERVED packet` or session takeovers | The AIO connects to port 1883 and another broker, such as the Mosquitto app, owns it | Move that broker to another host port and publish the relay on 1883 (see [Running next to the Mosquitto app](#running-next-to-the-mosquitto-app)). |
+| Tasmota devices or scripts went offline after the port swap | They still connect to port 1883, which is now the relay | Change them to the new Mosquitto port, for example `MqttPort 1885`. |
+| Status entities show `offline` while the relay runs | Two relays share one `STATUS_TOPIC` and the one that stopped left a retained `offline` | Give each relay its own `STATUS_TOPIC`, or publish `online` retained on the topic. |
 | `MQTT ingress connection closed: ValueError(... CONNECT ...)` | Client is not an MQTT 3.1 or 3.1.1 client | Only the AIO should use this port. |
 | `BLOCKED AIO publish outside prefix` | `MQTT_TOPIC_PREFIX` does not match the device | Set the prefix to the one the AIO publishes under. |
 | `HA rejected the downlink subscription` | Broker ACL | Allow the relay user to subscribe to `iot/<product key>/<device ID>/#`. |

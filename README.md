@@ -27,7 +27,9 @@ Click the badge above, or add the repository by hand:
    and start it.
 
 The app takes the broker credentials from the Supervisor, so no password is
-configured. See [zendure_relay/DOCS.md](zendure_relay/DOCS.md).
+configured. The AIO always connects to port 1883, so the app has to be published
+on host port 1883; when the Mosquitto app is on the same host, move Mosquitto to
+another host port. See [zendure_relay/DOCS.md](zendure_relay/DOCS.md).
 
 ### Standalone Docker Compose
 
@@ -37,7 +39,7 @@ cp .env.example .env    # set the device ID and the broker login
 docker compose up -d --build
 ```
 
-See the Quick start in [docs/relay.md](docs/relay.md).
+The container is published on host port 1883, the only port the AIO uses. See the Quick start in [docs/relay.md](docs/relay.md).
 
 ## Documentation
 

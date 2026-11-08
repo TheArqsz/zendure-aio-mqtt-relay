@@ -30,4 +30,4 @@ configuration:
     name: MQTT discovery
     description: Create Home Assistant entities for the relay's status and counters.
 network:
-  18830/tcp: MQTT ingress for the Zendure AIO (anonymous, MQTT 3.1)
+  18830/tcp: MQTT ingress for the Zendure AIO (anonymous, MQTT 3.1). The AIO always uses host port 1883, so set it to 1883 once Mosquitto uses another port

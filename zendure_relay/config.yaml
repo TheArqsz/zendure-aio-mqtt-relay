@@ -14,7 +14,7 @@ services:
 ports:
   18830/tcp: 1885
 ports_description:
-  18830/tcp: "MQTT ingress for the Zendure AIO (anonymous, MQTT 3.1)"
+  18830/tcp: "MQTT ingress for the Zendure AIO (anonymous, MQTT 3.1). The AIO needs host port 1883; change 1885 to 1883 when Mosquitto uses another port"
 watchdog: "tcp://[HOST]:[PORT:18830]"
 options:
   topic_prefix: "/yWF7hV/"
