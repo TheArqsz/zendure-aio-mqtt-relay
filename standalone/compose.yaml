@@ -1,0 +1,36 @@
+services:
+  zendure-mqtt-relay:
+    build:
+      context: ..
+      dockerfile: standalone/Dockerfile
+    container_name: zendure-mqtt-relay
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    ports:
+      - "1883:18830/tcp"
+    environment:
+      INGRESS_BIND: "0.0.0.0"
+      INGRESS_PORT: "18830"
+      EMBEDDED_BROKER_PORT: "1884"
+      MQTT_TOPIC_PREFIX: "${MQTT_TOPIC_PREFIX:-/yWF7hV/}"
+      MQTT_DEVICE_ID: "${MQTT_DEVICE_ID:?Set MQTT_DEVICE_ID in .env}"
+      REMOTE_MQTT_HOST: "${REMOTE_MQTT_HOST:?Set REMOTE_MQTT_HOST in .env}"
+      REMOTE_MQTT_PORT: "${REMOTE_MQTT_PORT:-1883}"
+      REMOTE_MQTT_TLS: "${REMOTE_MQTT_TLS:-0}"
+      REMOTE_MQTT_USERNAME: "${REMOTE_MQTT_USERNAME:?Set REMOTE_MQTT_USERNAME in .env}"
+      REMOTE_MQTT_PASSWORD: "${REMOTE_MQTT_PASSWORD:?Set REMOTE_MQTT_PASSWORD in .env}"
+      LOG_MQTT_PAYLOADS: "${LOG_MQTT_PAYLOADS:-0}"
+      AIO_ALLOWED_IPS: "${AIO_ALLOWED_IPS:-}"
+      UPLINK_MAX_AGE_S: "${UPLINK_MAX_AGE_S:-5}"
+      DOWNLINK_MAX_AGE_S: "${DOWNLINK_MAX_AGE_S:-10}"
+      INGRESS_PUBLISH_FILTER: "${INGRESS_PUBLISH_FILTER:-1}"
+      STATUS_TOPIC: "${STATUS_TOPIC:-zendure-relay}"
+      DISCOVERY: "${DISCOVERY:-1}"
+      REMOTE_CLIENT_ID: "${REMOTE_CLIENT_ID:-zendure-relay}"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
