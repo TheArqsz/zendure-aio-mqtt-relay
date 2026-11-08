@@ -1,0 +1,31 @@
+[project]
+name = "zendure-aio-mqtt-relay"
+version = "1.0.0"
+description = "MQTT relay between a Zendure AIO 2400 and an authenticated MQTT broker, as a Home Assistant app and a Docker image."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{name = "Arqsz"}]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+src = ["zendure_relay", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "D", "UP", "B", "SIM", "RUF"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+mypy_path = "zendure_relay"
+explicit_package_bases = true

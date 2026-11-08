@@ -1,0 +1,4 @@
+-r standalone/requirements.txt
+pytest
+ruff
+mypy
