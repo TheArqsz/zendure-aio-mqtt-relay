@@ -1,0 +1,33 @@
+configuration:
+  device_id:
+    name: Identyfikator urządzenia
+    description: Identyfikator urządzenia AIO, jeden segment tematu MQTT (na przykład deviceId). Wymagany.
+  aio_allowed_ips:
+    name: Dozwolone adresy IP
+    description: Adresy IP lub sieci CIDR oddzielone przecinkami, które mogą łączyć się z anonimowym wejściem. Wpisz adres AIO. Puste pole dopuszcza każdy adres.
+  topic_prefix:
+    name: Prefiks tematu
+    description: Prefiks tematu, pod którym publikuje AIO. Domyślnie jest to klucz produktu AIO 2400.
+  log_level:
+    name: Poziom logów
+    description: Szczegółowość logu przekaźnika.
+  log_payloads:
+    name: Loguj treść wiadomości
+    description: Zapisuje w logu treść wiadomości z AIO, z zamaskowanymi polami wyglądającymi na sekrety. Tylko do diagnostyki.
+  ingress_publish_filter:
+    name: Filtruj publikacje AIO
+    description: Odrzuca publikacje AIO spoza prefiksu tematu.
+  uplink_max_age_s:
+    name: Maksymalny wiek wiadomości z AIO (s)
+    description: Wiadomości z AIO, które czekają dłużej, są odrzucane.
+  downlink_max_age_s:
+    name: Maksymalny wiek poleceń do AIO (s)
+    description: Polecenia, które czekają dłużej, są odrzucane zamiast dostarczane z opóźnieniem.
+  status_topic:
+    name: Temat statusu
+    description: Bazowy temat MQTT dla komunikatów o dostępności i stanie przekaźnika.
+  discovery:
+    name: Wykrywanie MQTT
+    description: Tworzy w Home Assistant encje ze statusem i licznikami przekaźnika.
+network:
+  18830/tcp: Wejście MQTT dla Zendure AIO (anonimowe, MQTT 3.1)

@@ -1,0 +1,33 @@
+configuration:
+  device_id:
+    name: Device ID
+    description: Device ID of the AIO, one MQTT topic segment (for example deviceId). Required.
+  aio_allowed_ips:
+    name: Allowed IP addresses
+    description: Comma-separated IP addresses or CIDR networks that may connect to the anonymous ingress. Set it to the address of the AIO. Empty allows every address.
+  topic_prefix:
+    name: Topic prefix
+    description: Topic prefix the AIO publishes under. The default is the AIO 2400 product key.
+  log_level:
+    name: Log level
+    description: Verbosity of the relay log.
+  log_payloads:
+    name: Log payloads
+    description: Log AIO message payloads, with secret-looking fields redacted. For debugging only.
+  ingress_publish_filter:
+    name: Filter AIO publishes
+    description: Drop AIO publishes outside the topic prefix.
+  uplink_max_age_s:
+    name: Uplink maximum age (s)
+    description: AIO messages that wait longer than this are dropped.
+  downlink_max_age_s:
+    name: Downlink maximum age (s)
+    description: Commands that wait longer than this are dropped instead of delivered late.
+  status_topic:
+    name: Status topic
+    description: Base MQTT topic for the relay's availability and state messages.
+  discovery:
+    name: MQTT discovery
+    description: Create Home Assistant entities for the relay's status and counters.
+network:
+  18830/tcp: MQTT ingress for the Zendure AIO (anonymous, MQTT 3.1)
