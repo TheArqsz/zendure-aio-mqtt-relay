@@ -182,7 +182,7 @@ python src/solarflow-bt-manager.py -d -b <relay-host> -w "<wifi password>"
 ```
 
 `<relay-host>` is the host name or address of the machine running the relay.
-Do not append a port: the AIO ignores it (see below). The tool's README
+Do not append a port: the AIO does not receive it (see below). The tool's README
 describes offline/local mode and its other options in detail; refer to it for
 current usage. The AIO is offline while it is re-provisioned.
 
@@ -192,7 +192,9 @@ its address to `AIO_ALLOWED_IPS` for the pairing and remove it afterwards.
 ## Port 1883 requirement
 
 The BLE payload that points the AIO at a broker (`iotUrl`) contains only a host
-name. The AIO connects to that host on port 1883 and ignores any other port.
+name. The AIO appears to have port 1883 hardcoded: in testing it connected to
+that host on port 1883 and never to another port. This is an observation of the
+behaviour, not something confirmed from the firmware.
 solarflow-bt-manager parses `host:port` only for its own MQTT client, so a port
 in `-b` does not reach the device. The relay must therefore be reachable on
 port 1883 of the host given to the AIO.

@@ -7,7 +7,7 @@ All notable changes to this app are documented here. The format follows
 
 ### Documentation
 
-- Document that the AIO always connects to port 1883 and ignores other ports,
+- Document that the AIO appears to have port 1883 hardcoded,
   the port swap with the Mosquitto app, and the related troubleshooting.
 
 ## [1.0.0]

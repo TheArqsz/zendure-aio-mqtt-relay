@@ -30,4 +30,4 @@ configuration:
     name: Wykrywanie MQTT
     description: Tworzy w Home Assistant encje ze statusem i licznikami przekaźnika.
 network:
-  18830/tcp: Wejście MQTT dla Zendure AIO (anonimowe, MQTT 3.1). AIO zawsze łączy się z portem 1883 hosta, więc ustaw 1883, gdy Mosquitto działa na innym porcie
+  18830/tcp: Wejście MQTT dla Zendure AIO (anonimowe, MQTT 3.1). AIO wydaje się używać wyłącznie portu 1883, więc ustaw 1883, gdy Mosquitto działa na innym porcie

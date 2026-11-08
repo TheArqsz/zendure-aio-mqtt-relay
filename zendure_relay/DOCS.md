@@ -57,8 +57,10 @@ An invalid option stops the app with an error in the log.
 The relay listens on container port 18830. The app maps it to host port 1885
 by default, because the Mosquitto broker app normally owns host port 1883.
 
-**The AIO always connects to port 1883 of the host it is given.** It ignores any
-other port, so the relay has to be reachable on host port 1883. Change the
+**The AIO appears to have port 1883 hardcoded.** The BLE configuration carries
+only a host name, and in testing the device connected to port 1883 of that host
+and never to any other port. The relay therefore has to be reachable on host
+port 1883. Change the
 host port of `18830/tcp` on the app's Network tab to 1883 (see
 [Running next to the Mosquitto app](#running-next-to-the-mosquitto-app)).
 Host port 1885 is only useful for testing with a client that lets you choose
@@ -153,7 +155,8 @@ unavailable or the uplink age keeps growing, and the Mosquitto log shows the
 AIO's device ID as the client user connecting on port 1883, with
 `protocol error: RESERVED packet` or session takeovers.
 
-Cause: the AIO always connects to port 1883 and the Mosquitto app still owns it.
+Cause: the AIO connects to port 1883 (apparently hardcoded) and the Mosquitto
+app still owns it.
 Swap the ports as described above.
 
 ## Notes

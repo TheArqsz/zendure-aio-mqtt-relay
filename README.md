@@ -27,7 +27,7 @@ Click the badge above, or add the repository by hand:
    and start it.
 
 The app takes the broker credentials from the Supervisor, so no password is
-configured. The AIO always connects to port 1883, so the app has to be published
+configured. The AIO appears to have port 1883 hardcoded, so the app has to be published
 on host port 1883; when the Mosquitto app is on the same host, move Mosquitto to
 another host port. See [zendure_relay/DOCS.md](zendure_relay/DOCS.md).
 
